@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Python: Install Requirements",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "Backtest: Sample Data",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "scripts/run_backtest.py"
+      ],
+      "options": {
+        "env": {
+          "BACKTEST_DATA_SOURCE": "sample"
+        }
+      },
+      "group": "test"
+    },
+    {
+      "label": "Backtest: Binance Data",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "scripts/run_backtest.py"
+      ],
+      "options": {
+        "env": {
+          "BACKTEST_DATA_SOURCE": "binance"
+        }
+      },
+      "group": "test"
+    },
+    {
+      "label": "Paper Trading: Run",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "-m",
+        "src.paper_trading.run_paper"
+      ],
+      "group": "test",
+      "isBackground": false
+    },
+    {
+      "label": "Binance: Account Snapshot",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "scripts/check_binance_account.py"
+      ],
+      "group": "test"
+    }
+  ]
+}
