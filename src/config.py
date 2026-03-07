@@ -20,7 +20,8 @@ class Settings:
     backtest_limit: int = int(os.getenv("BACKTEST_LIMIT", "600"))
     binance_api_key: str = os.getenv("BINANCE_API_KEY", "")
     binance_api_secret: str = os.getenv("BINANCE_API_SECRET", "")
-    binance_base_url: str = os.getenv("BINANCE_BASE_URL", "https://api.binance.com")
+    # Binance TR API host. Keep configurable for future endpoint changes.
+    binance_base_url: str = os.getenv("BINANCE_BASE_URL", "https://www.binance.tr")
     binance_recv_window: int = int(os.getenv("BINANCE_RECV_WINDOW", "5000"))
 
 

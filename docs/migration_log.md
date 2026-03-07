@@ -7,16 +7,18 @@ This document summarizes what was built and verified in the current workspace so
 - MVP strategy scaffold with EMA20/EMA50 crossover signal.
 - Backtest engine with costs (commission/slippage) and core metrics.
 - Paper trading runner (simulation loop).
-- Binance public OHLCV integration for backtest data source.
-- Binance signed read-only account snapshot script.
+- Binance TR OHLCV integration for backtest data source.
+- Binance TR signed read-only account snapshot script.
 
 ## Key Files
 - `src/strategy/mvp_strategy.py`
 - `src/backtest/engine.py`
 - `scripts/run_backtest.py`
+- `scripts/run_optimize.py`
 - `src/data/feed.py`
 - `src/exchange/binance_client.py`
 - `scripts/check_binance_account.py`
+- `scripts/bootstrap_linux.sh`
 - `.vscode/tasks.json`
 - `.env.example`
 - `README.md`
@@ -49,9 +51,10 @@ This document summarizes what was built and verified in the current workspace so
 - API keys were rotated after accidental exposure in template content.
 
 ## Known Runtime Status
-- Binance public data backtest works.
-- Signed account endpoint returns Binance auth error when API key/IP/permissions are not valid (`-2015`).
+- Binance TR data source is configured via `BINANCE_BASE_URL` (default `https://www.binance.tr`).
+- Signed account endpoint returns auth error when API key/IP/permissions are not valid (`-2015`/`3701` depending on platform response).
 - Error handling now reports Binance code/message for easier debugging.
+- Exchange client is now Binance TR-first (`BinanceTRClient`) and uses `BINANCE_BASE_URL`.
 
 ## VS Code Tasks
 - `Python: Install Requirements`
@@ -59,6 +62,7 @@ This document summarizes what was built and verified in the current workspace so
 - `Backtest: Binance Data`
 - `Paper Trading: Run`
 - `Binance: Account Snapshot`
+- `Linux: Bootstrap + Validate`
 
 ## Linux Bring-up Steps
 1. Clone repo on Linux.
@@ -71,6 +75,22 @@ This document summarizes what was built and verified in the current workspace so
 8. Run:
    - `python scripts/run_backtest.py`
    - `python scripts/check_binance_account.py`
+
+### Automated Alternative
+
+Instead of manual steps, run:
+
+```bash
+scripts/bootstrap_linux.sh
+```
+
+Examples:
+
+```bash
+scripts/bootstrap_linux.sh --source binance
+scripts/bootstrap_linux.sh --source binance --with-snapshot
+scripts/bootstrap_linux.sh --skip-install
+```
 
 ## Next Suggested Work
 - Add futures account snapshot support (separate endpoint/client path).

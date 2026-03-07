@@ -37,7 +37,7 @@ def load_sample_ohlcv(rows: int = 500, seed: int = 42) -> pd.DataFrame:
 
 
 def load_binance_ohlcv(symbol: str, timeframe: str, limit: int = 600) -> pd.DataFrame:
-    """Load OHLCV candles from Binance REST API (spot klines endpoint)."""
+    """Load OHLCV candles from configured Binance-compatible REST API."""
     interval_map = {
         "1m": "1m",
         "5m": "5m",
@@ -54,14 +54,26 @@ def load_binance_ohlcv(symbol: str, timeframe: str, limit: int = 600) -> pd.Data
     if settings.binance_api_key:
         headers["X-MBX-APIKEY"] = settings.binance_api_key
 
+    base_url = settings.binance_base_url.rstrip("/")
     response = requests.get(
-        "https://api.binance.com/api/v3/klines",
+        f"{base_url}/api/v3/klines",
         params={"symbol": symbol, "interval": interval, "limit": limit},
         headers=headers,
         timeout=20,
     )
-    response.raise_for_status()
+    if response.status_code >= 400:
+        try:
+            payload = response.json()
+            code = payload.get("code")
+            msg = payload.get("msg")
+            raise RuntimeError(f"Binance market data error {code}: {msg}")
+        except ValueError:
+            response.raise_for_status()
     rows = response.json()
+    if isinstance(rows, dict) and rows.get("code") not in (None, 0, "0"):
+        raise RuntimeError(f"Binance market data error {rows.get('code')}: {rows.get('msg')}")
+    if not isinstance(rows, list):
+        raise ValueError("Unexpected kline response format")
     if not rows:
         raise ValueError("Binance returned empty kline dataset")
 

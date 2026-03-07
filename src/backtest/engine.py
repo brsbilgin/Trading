@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from src.config import settings
-from src.strategy.mvp_strategy import generate_signal
+from src.strategy.mvp_strategy import StrategyParams, generate_signal
 
 
 @dataclass
@@ -17,7 +17,10 @@ class BacktestResult:
     profit_factor: float
 
 
-def run_backtest(df: pd.DataFrame) -> BacktestResult:
+def run_backtest(df: pd.DataFrame, strategy_params: StrategyParams | None = None) -> BacktestResult:
+    params = strategy_params or StrategyParams()
+    params.validate()
+
     cash = settings.initial_capital
     position_qty = 0.0
     entry_notional = 0.0
@@ -25,9 +28,10 @@ def run_backtest(df: pd.DataFrame) -> BacktestResult:
     closed_trade_pnls: list[float] = []
     equity_curve: list[float] = [settings.initial_capital]
 
-    for i in range(60, len(df)):
+    start_index = params.slow_ema + 10
+    for i in range(start_index, len(df)):
         window = df.iloc[: i + 1]
-        signal = generate_signal(window)
+        signal = generate_signal(window, params=params)
         price = float(window.iloc[-1]["close"])
 
         # Track equity every step for drawdown calculation.

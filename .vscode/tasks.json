@@ -61,6 +61,43 @@
         "scripts/check_binance_account.py"
       ],
       "group": "test"
+    },
+    {
+      "label": "Linux: Bootstrap + Validate",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "scripts/bootstrap_linux.sh"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "Optimize: EMA Grid Search",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "scripts/run_optimize.py"
+      ],
+      "group": "test"
+    },
+    {
+      "label": "Optimize: Auto Improve (One Cycle)",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": [
+        "scripts/auto_improve.py",
+        "--days",
+        "365",
+        "--population",
+        "40",
+        "--generations",
+        "20",
+        "--min-trades",
+        "20",
+        "--max-dd",
+        "20"
+      ],
+      "group": "test"
     }
   ]
 }

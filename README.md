@@ -47,7 +47,56 @@ python scripts/run_backtest.py
 python -m src.paper_trading.run_paper
 ```
 
-## Binance Backtest
+6. Run EMA parameter optimization:
+
+```bash
+python scripts/run_optimize.py
+```
+
+Filter examples:
+
+```bash
+# Keep only candidates with at least 2 validation trades and max 1% validation DD
+python scripts/run_optimize.py --min-trades 2 --max-dd 1.0
+```
+
+Continuous auto-improvement loop:
+
+```bash
+# One optimization cycle on last 1y data
+python scripts/auto_improve.py --days 365 --population 40 --generations 20
+
+# Continuous mode (re-optimize every 30 minutes)
+python scripts/auto_improve.py --continuous --sleep-seconds 1800
+
+# Hard filters: keep only candidates with test return >= 0 and validation PF >= 1.05
+python scripts/auto_improve.py --min-test-return 0 --min-val-pf 1.05
+
+# If no candidate passes, auto-relax thresholds progressively
+python scripts/auto_improve.py --min-test-return 0 --min-val-pf 1.2 --auto-relax --relax-attempts 4
+
+# Optimize with trend filter choices (0 disables filter)
+python scripts/auto_improve.py --trend-choices 0,150,200
+
+# Strict trend-only search (never allow trend_ema=0)
+python scripts/auto_improve.py --trend-choices 150,200 --enforce-trend-only
+```
+
+Outputs:
+- `reports/auto_improve_best.csv`: ranked best parameters from latest cycle
+- `reports/auto_improve_history.csv`: top candidates over time (cycle history)
+- `reports/auto_improve_summary.md`: human-readable cycle summary and top-candidate table
+
+Output columns include `trend_ema`:
+- `0` means trend filter disabled
+- `>0` means buy signals require `close > EMA(trend_ema)`
+
+Note:
+- This automates search and retesting, but cannot guarantee future profit.
+- In one-cycle mode, if fallback is used (no candidate passes filters), script exits with code `2` by default.
+	- Override with `--fallback-exit-code 0` if you do not want non-zero exit on fallback.
+
+## Binance TR Backtest
 
 1. Fill `.env`:
 
@@ -55,6 +104,7 @@ python -m src.paper_trading.run_paper
 BACKTEST_DATA_SOURCE=binance
 BINANCE_API_KEY=your_key
 BINANCE_API_SECRET=your_secret
+BINANCE_BASE_URL=https://www.binance.tr
 ```
 
 2. Run:
@@ -69,9 +119,9 @@ Backtest output includes:
 - Win rate
 - Profit factor
 
-## Binance Account Snapshot (Read-only)
+## Binance TR Account Snapshot (Read-only)
 
-Uses signed private endpoint (`GET /api/v3/account`) to print:
+Uses signed private endpoint (`GET /api/v3/account`) on configured `BINANCE_BASE_URL` to print:
 - Account-level commission and permissions
 - Non-zero balances
 - Open spot orders count
@@ -104,6 +154,27 @@ python scripts/run_backtest.py
 python scripts/check_binance_account.py
 ```
 
+### One-Command Linux Bootstrap
+
+You can automate Linux setup + validation with:
+
+```bash
+scripts/bootstrap_linux.sh
+```
+
+Useful options:
+
+```bash
+# Use Binance candles for backtest
+scripts/bootstrap_linux.sh --source binance
+
+# Also run signed account snapshot (requires valid API key/secret permissions)
+scripts/bootstrap_linux.sh --source binance --with-snapshot
+
+# Skip dependency install when venv is already prepared
+scripts/bootstrap_linux.sh --skip-install
+```
+
 ## VS Code Tasks
 
 Use `Terminal -> Run Task`:
@@ -112,6 +183,8 @@ Use `Terminal -> Run Task`:
 - `Backtest: Binance Data`
 - `Paper Trading: Run`
 - `Binance: Account Snapshot`
+- `Linux: Bootstrap + Validate`
+- `Optimize: EMA Grid Search`
 
 ## Project Layout
 
